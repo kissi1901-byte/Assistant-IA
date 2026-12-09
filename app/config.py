@@ -19,6 +19,8 @@ DEFAULTS = {
     # "auto" = selon la mémoire du PC ; ou "complet", "leger", "sans_ia" (voir app/tier.py)
     "niveau": "auto",
     "client": {"numero": "", "nom": ""},  # saisi à l'installation (Configurer.bat)
+    # mise à jour automatique depuis les Releases GitHub (version installée seulement)
+    "mise_a_jour": {"actif": True, "depot": "", "versions_de_test": True},
     # page de recherche ouverte dans le navigateur par défaut ({q} = recherche, {langue} = fr/nl)
     "recherche": "https://www.google.com/search?q={q}&hl={langue}",
     "ia": {

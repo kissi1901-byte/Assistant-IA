@@ -27,6 +27,32 @@ Applications. Ollama et l'IA ne sont supprimés que si on le demande.
 Windows peut afficher « Windows a protégé votre ordinateur » (programme non signé) :
 cliquer sur « Informations complémentaires » puis « Exécuter quand même ».
 
+## Mises à jour automatiques
+
+Les PC installés se mettent à jour tout seuls depuis les *Releases* GitHub
+(`kissi1901-byte/Assistant-IA`) :
+
+1. Au démarrage (après 2 minutes) puis une fois par jour, l'assistant regarde s'il existe
+   une version plus récente que la sienne.
+2. Il la télécharge en arrière-plan (environ 115 Mo) dans `%LOCALAPPDATA%\MonAssistant\maj`.
+3. Il l'installe quand personne n'utilise le PC (20 minutes sans souris ni clavier), ou au
+   prochain lancement de l'assistant. L'installation dure moins d'une minute : le programme
+   est remplacé, les réglages du client sont gardés (numéro, voix, langue, niveau), les
+   raccourcis sont rafraîchis et l'assistant redémarre. Ollama et l'IA ne sont pas retouchés.
+4. Journal : `%LOCALAPPDATA%\MonAssistant\maj.log`. Si une installation échoue deux fois,
+   l'assistant attend la version suivante.
+
+**Publier une nouvelle version**
+
+1. Augmentez le numéro dans `app/version.py` (ex. `VERSION = "0.1.2"`).
+2. Lancez `installateur\construire.ps1`. Il produit `build\MonAssistant-Installation.zip`.
+3. Sur GitHub : *Releases* › *Draft a new release*, étiquette **v0.1.2** (le même numéro),
+   joignez le ZIP, publiez. Les versions « pre-release » comptent aussi ; pour les ignorer,
+   mettez `"versions_de_test": false` dans `config.json`.
+
+Désactiver sur un PC : `"mise_a_jour": {"actif": false}` dans `config.json`.
+Le numéro de version installé s'affiche en survolant l'état (« Prêt ») en haut de l'assistant.
+
 ## Installer chez un client (version de développement)
 1. Double-cliquer sur **Configurer.bat**, puis saisir le numéro de client (et, si besoin,
    le nom et la langue). Dans « Voix de l'assistant », choisir la voix française, la voix

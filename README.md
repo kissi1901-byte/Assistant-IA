@@ -29,6 +29,8 @@ Langues : français, néerlandais (+ portugais, russe, arabe). Windows 10/11.
 | 7 à 14 Go | Léger | qwen3.5:2b |
 | moins de 7 Go | Simple | sans IA (fiches guidées uniquement) |
 
+Ensuite, l'assistant **se met à jour tout seul** à chaque nouvelle version publiée ici (quand le PC n'est pas utilisé ; réglages conservés).
+
 Désinstallation : menu Démarrer › **Désinstaller Mon Assistant**, ou Paramètres › Applications.
 
 Un souci ? Ouvrez une *issue* en joignant si possible `%LOCALAPPDATA%\Programs\Mon Assistant\logs\assistant.log`.

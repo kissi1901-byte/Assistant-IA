@@ -189,6 +189,7 @@ function applyTexts(s) {
 
 function updateStatus(s) {
   $("#status").classList.toggle("ok", s.ia);
+  if (s.version) $("#status").title = "Mon Assistant " + s.version;
   $("#status span").textContent = !s.ia ? T.preparing
     : (state.ia_active === false ? T.ready_simple : (s.voix ? T.ready : T.ready_novoice));
 }

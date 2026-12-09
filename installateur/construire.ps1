@@ -1,4 +1,4 @@
-# Construit le dossier d'installation à copier sur une clé USB :
+﻿# Construit le dossier d'installation à copier sur une clé USB :
 #   build\MonAssistant-Installation\
 #       Installer Mon Assistant.exe
 #       Mon Assistant\            (le programme)
@@ -45,3 +45,10 @@ if ($AvecIA) {
 }
 $size = (Get-ChildItem $out -Recurse -File | Measure-Object Length -Sum).Sum / 1GB
 Write-Host ("Terminé : {0}  ({1:N2} Go)" -f $out, $size)
+
+# fichier à publier sur GitHub (mise à jour automatique des PC installés) : sans le dossier hors-ligne
+$version = (& $py -c "from app.version import VERSION; print(VERSION)").Trim()
+$zip = "build\MonAssistant-Installation.zip"
+if (Test-Path $zip) { Remove-Item $zip -Force }
+Compress-Archive -Path (Join-Path $out "Mon Assistant"), (Join-Path $out "Installer Mon Assistant.exe") -DestinationPath $zip -CompressionLevel Optimal
+Write-Host ("Version {0} : publiez {1} dans une Release GitHub nommée v{0}" -f $version, (Resolve-Path $zip))

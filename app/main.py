@@ -23,7 +23,8 @@ from app import config
 
 config.setup_logging()
 
-from app import defaults, files, i18n, llm, mailcheck, scam, screen, tier, voice  # noqa: E402
+from app import defaults, files, i18n, llm, maj, mailcheck, scam, screen, tier, voice  # noqa: E402
+from app.version import VERSION  # noqa: E402
 from app.config import BASE, CFG  # noqa: E402
 from app.explain import Explainer  # noqa: E402
 from app.guide import Guide, _n  # noqa: E402
@@ -78,6 +79,8 @@ class Api:
     # ----------------------------------------------------------- démarrage ---
     def _boot(self):
         files.start_index()  # liste des fichiers de tous les disques, en arrière-plan
+        maj.Updater(CFG).start()  # mise à jour automatique (version installée seulement)
+        log.info("Mon Assistant %s", VERSION)
         log.info("Niveau : %s (IA %s, voix %s)", CFG["niveau_effectif"],
                  CFG["ia"]["modele"] if llm.enabled() else "aucune", CFG["voix"]["reconnaissance_modele"])
         if not llm.enabled():  # PC peu puissant : pas d'IA à lancer
@@ -180,7 +183,7 @@ class Api:
 
     # ------------------------------------------------- appelé par la page ---
     def etat(self):
-        return {"ia": self._ia_ready, "voix": self._listener.ready, "langue": i18n.LANG,
+        return {"version": VERSION, "ia": self._ia_ready, "voix": self._listener.ready, "langue": i18n.LANG,
                 "langues": i18n.NAMES, "sens": "rtl" if i18n.LANG in i18n.RTL else "ltr",
                 "niveau": CFG["niveau_effectif"], "ia_active": llm.enabled(),
                 "exemples": [f.titre for f in self._guide.fiches],
@@ -496,6 +499,8 @@ WIN_W, WIN_H = 400, 640  # en pixels « logiques » (avant l'agrandissement de W
 
 
 def main():
+    if maj.apply_at_startup(CFG):
+        return  # une mise à jour attendait : l'installateur la pose puis relance l'assistant
     api = Api()
     window = webview.create_window(
         t("ui.title"), url=os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui", "index.html"), js_api=api,

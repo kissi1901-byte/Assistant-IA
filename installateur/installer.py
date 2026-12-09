@@ -13,6 +13,10 @@ démarrage de Windows), entrée « Applications installées » de Windows, puis 
 
 Désinstaller :  « Désinstaller Mon Assistant.exe » (copie de ce programme) ou
                 Paramètres Windows > Applications.
+
+Mise à jour automatique : l'assistant télécharge la nouvelle version puis lance
+« Installer Mon Assistant.exe --maj » : sans fenêtre, il remplace le programme en gardant
+les réglages du client, rafraîchit les raccourcis existants et relance l'assistant.
 """
 import ctypes
 import json
@@ -35,9 +39,9 @@ else:
     sys.path.insert(0, os.path.dirname(HERE))
 
 from app import setup_ai, tier  # noqa: E402
+from app.version import VERSION  # noqa: E402
 
 APP_NAME = "Mon Assistant"
-VERSION = "1.0"
 EXE = "Mon Assistant.exe"
 DEST = os.path.join(os.environ["LOCALAPPDATA"], "Programs", APP_NAME)
 DATA = os.path.join(os.environ["LOCALAPPDATA"], "MonAssistant")  # index des fichiers
@@ -283,6 +287,58 @@ class Installer:
                          self.root.destroy()))
 
 
+# ------------------------------------------------ mise à jour silencieuse ---
+
+def silent_update():
+    """Appelé par l'assistant lui-même (--maj) : aucune question, aucune fenêtre."""
+    os.makedirs(DATA, exist_ok=True)
+    logf = open(os.path.join(DATA, "maj.log"), "a", encoding="utf-8")
+
+    def note(msg):
+        logf.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
+        logf.flush()
+
+    note(f"Mise à jour vers {VERSION} depuis {HERE}")
+    exe = os.path.join(DEST, EXE)
+    try:
+        src = os.path.join(HERE, APP_NAME)
+        if not os.path.isfile(os.path.join(src, EXE)):
+            raise RuntimeError(f"programme introuvable dans {src}")
+        # l'assistant vient de lancer la mise à jour et se ferme : on lui laisse le temps
+        time.sleep(3)
+        stop_running()
+        for attempt in range(5):  # un fichier peut rester bloqué quelques secondes
+            try:
+                copy_tree(src, DEST, lambda p, m: None)
+                break
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                time.sleep(3)
+                stop_running()
+        if getattr(sys, "frozen", False):
+            shutil.copy2(sys.executable, os.path.join(DEST, "Désinstaller Mon Assistant.exe"))
+        icon = exe + ",0"
+        # raccourcis : on rafraîchit ceux qui existent (nouvelle icône), sans en ajouter
+        shortcut(os.path.join(START_MENU, f"{APP_NAME}.lnk"), exe, icon=icon)
+        shortcut(os.path.join(START_MENU, f"Configurer {APP_NAME}.lnk"), exe, "--configurer", icon)
+        shortcut(os.path.join(START_MENU, f"Désinstaller {APP_NAME}.lnk"),
+                 os.path.join(DEST, "Désinstaller Mon Assistant.exe"), "--desinstaller", icon)
+        for p in (os.path.join(desktop_dir(), f"{APP_NAME}.lnk"), os.path.join(STARTUP, f"{APP_NAME}.lnk")):
+            if os.path.exists(p):
+                shortcut(p, exe, icon=icon)
+        size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(DEST) for f in fs) // 1024
+        register_uninstall(size)
+        note("Mise à jour terminée")
+    except Exception as e:
+        note(f"Échec : {e!r}")
+    finally:
+        # dans tous les cas, l'assistant est relancé (nouvelle ou ancienne version)
+        if os.path.isfile(exe):
+            subprocess.Popen([exe], cwd=DEST, close_fds=True)
+        logf.close()
+
+
 # --------------------------------------------------------- désinstallation ---
 
 def uninstall():
@@ -319,6 +375,8 @@ def uninstall():
 if __name__ == "__main__":
     if "--desinstaller" in sys.argv:
         uninstall()
+    elif "--maj" in sys.argv:
+        silent_update()
     else:
         app = Installer()
         app.root.mainloop()
