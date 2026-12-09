@@ -109,6 +109,7 @@
   .tile#t-mail { background: #6A3FB5; }
   .tile#t-explain { background: #B4530F; }
   .tile#t-files { background: #0F7C8C; }
+  .tile#t-check { background: #9C1F4A; grid-column: 1 / -1; min-height: 56px; }
   /* retrouver un fichier */
   .file { padding: 12px 14px; }
   .file .fname { font-size: 19px; font-weight: 700; word-break: break-word; margin: 0 0 2px; }
@@ -219,6 +220,7 @@ function showError(msg) {
 function welcome(examples) {
   document.body.classList.remove("guiding");
   zone.innerHTML = `<div class="tiles">
+      <button class="tile" id="t-check">${esc(T.mailcheck)}</button>
       <button class="tile" id="t-search">${esc(T.search)}</button>
       <button class="tile" id="t-mail">${esc(T.mail)}</button>
       <button class="tile" id="t-files" ${state.ia_active ? "" : 'style="grid-column:1/-1"'}>${esc(T.files)}</button>
@@ -231,6 +233,11 @@ function welcome(examples) {
     </div>`;
   zone.querySelectorAll(".chip").forEach(c => c.onclick = () => ask(c.textContent));
   $("#t-search").onclick = searchPanel;
+  $("#t-check").onclick = async () => {
+    const res = await call("verifier_mail", T.mailcheck_reading);
+    document.body.classList.remove("guiding");
+    renderVerdict(res);
+  };
   if ($("#t-explain")) $("#t-explain").onclick = () => explainPanel(false);
   $("#t-files").onclick = filesPanel;
   $("#t-mail").onclick = async () => render(await call("ecrire_email", T.opening_mail));
@@ -540,10 +547,11 @@ function renderVerdict(res) {
   zone.innerHTML = `<div class="card verdict ${res.niveau}">
       <h2>${icon} ${esc(res.titre)}</h2>
       <p>${esc(res.explication)}</p>
+      ${res.expediteur ? `<p class="small">✉️ ${esc(T.sender)} : ${esc(res.expediteur)}</p>` : ""}
       <p class="advice">${esc(res.conseil)}</p>
       ${res.raisons.length ? `<p class="small">${esc(T.signs)} : ${esc(res.raisons.join(" ; "))}.</p>` : ""}
       <p class="small">${esc(T.window_seen)} : « ${esc(res.fenetre)} »</p>
-      ${res.niveau === "danger" ? `<button class="gray" id="tech2">${esc(T.tech)}</button>` : ""}
+      ${res.niveau !== "ok" ? `<button class="gray" id="tech2">${esc(T.tech)}</button>` : ""}
     </div>`;
   const t2 = $("#tech2"); if (t2) t2.onclick = callTech;
 }

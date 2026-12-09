@@ -23,7 +23,7 @@ from app import config
 
 config.setup_logging()
 
-from app import defaults, files, i18n, llm, scam, screen, tier, voice  # noqa: E402
+from app import defaults, files, i18n, llm, mailcheck, scam, screen, tier, voice  # noqa: E402
 from app.config import BASE, CFG  # noqa: E402
 from app.explain import Explainer  # noqa: E402
 from app.guide import Guide, _n  # noqa: E402
@@ -248,6 +248,20 @@ class Api:
         text = screen.read_text(hwnd) or title
         res = scam.analyse(title, app, text)
         res["fenetre"] = title
+        self._say(f"{res['titre']}. {res['explication']} {res['conseil']}")
+        return res
+
+    # ------------------------------------------- ce mail est-il fiable ? ---
+    @_uia
+    def verifier_mail(self):
+        hwnd = self._tracker.target()
+        info = mailcheck.collect(hwnd) if hwnd else None
+        if not info or info["kind"] == "autre":
+            msg = t("mc.not_mail")
+            self._say(msg)
+            return {"erreur": msg}
+        res = mailcheck.analyse(info)
+        res["fenetre"] = info["title"]
         self._say(f"{res['titre']}. {res['explication']} {res['conseil']}")
         return res
 

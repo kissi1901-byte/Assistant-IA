@@ -55,6 +55,19 @@ Au tout premier lancement, la reconnaissance vocale se télécharge une seule fo
 - **« C'est quoi ce message ? »** : explique la fenêtre ou l'e-mail affiché et repère les
   arnaques (faux support, faux virus, carte cadeau, faux organisme...). Des règles fixes
   s'ajoutent à l'IA, et c'est toujours l'avis le plus prudent qui l'emporte.
+- **« 🛡️ Ce mail est-il fiable ? »** : la personne ouvre le mail puis clique sur la tuile.
+  Marche dans Outlook (Office et nouveau), Thunderbird, Courrier, et dans les webmails
+  ouverts dans Chrome, Edge ou Firefox (Gmail, Outlook.com, Outlook sur le web, Yahoo,
+  Proximus, Telenet, Roundcube...). L'assistant vérifie :
+  - l'**expéditeur réel** : « bpost » envoyé depuis `bpost-colis.xyz` ou une adresse Gmail ;
+  - la **vraie destination des liens** (pas le texte affiché), y compris derrière les
+    « Safe Links » de Microsoft et les redirections Google ; liens raccourcis (bit.ly),
+    adresses IP, sites qui imitent une marque (`micros0ft-login.top`, `paypa1-...`) ;
+  - les **pièces jointes dangereuses** (`.exe`, `.html`, `.js`, `facture.pdf.exe`...) ou à
+    vérifier (`.zip`, `.iso`, documents à macros) ;
+  - puis les règles anti-arnaque et l'IA. Fonctionne aussi sans IA (niveau Simple).
+  Les marques connues (banques belges, bpost, itsme, SPF Finances, Proximus, Microsoft...)
+  sont dans `BRANDS` de `app/mailcheck.py` : ajoutez-y celles de vos clients.
 - **Fiches** (`fiches/fr/*.md`, `fiches/nl/*.md`) : vos procédures, suivies à la lettre.
   Voir `fiches/LISEZMOI.txt`.
 - **Appeler mon informaticien** : affiche en grand le numéro du helpdesk, ouvre le site

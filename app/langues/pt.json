@@ -157,7 +157,26 @@
     "ui.files_indexing": "Ainda estou a descobrir os seus discos (primeiro arranque): alguns ficheiros podem faltar. Tente daqui a alguns minutos.",
     "ui.ready_simple": "Pronto (modo simples)",
     "g.no_fiche": "Ainda não tenho um guia para esta pergunta. Escolha um dos guias abaixo, ou ligue ao seu técnico.",
-    "e.no_ai": "Este computador não é potente o suficiente para esta função. Ligue ao seu técnico se precisar de ajuda."
+    "e.no_ai": "Este computador não é potente o suficiente para esta função. Ligue ao seu técnico se precisar de ajuda.",
+    "ui.mailcheck": "🛡️ Este e-mail é fiável?",
+    "ui.mailcheck_reading": "Estou a verificar o e-mail…",
+    "ui.sender": "Remetente",
+    "mc.not_mail": "Não vejo nenhum e-mail aberto. Abra o e-mail a verificar (clique nele para o ver por inteiro) e clique de novo em « Este e-mail é fiável? ».",
+    "mc.ok": "Nada de suspeito encontrado",
+    "mc.prudence": "Desconfie deste e-mail",
+    "mc.danger": "Atenção: provável e-mail falso",
+    "mc.ok_expl": "O remetente, as ligações e os anexos não mostram sinais de burla.",
+    "mc.ok_advice": "Este e-mail parece correto. Se lhe pedirem dinheiro, um código ou uma senha, não responda e ligue ao seu técnico.",
+    "mc.danger_advice": "Não clique em nenhuma ligação, não abra o anexo e não responda. Pode apagar este e-mail. Em caso de dúvida, ligue ao seu técnico.",
+    "rule.m_free": "apresenta-se como {marque} mas vem de um endereço de e-mail gratuito (Gmail, Hotmail…)",
+    "rule.m_brand": "apresenta-se como {marque} mas o endereço vem de « {site} », que não é {marque}",
+    "rule.m_link_mismatch": "uma ligação mostra « {affiche} » mas leva na verdade a « {site} »",
+    "rule.m_link_odd": "uma ligação leva a um endereço estranho: « {site} »",
+    "rule.m_link_short": "uma ligação esconde o seu verdadeiro destino (« {site} »)",
+    "rule.m_link_brand": "as ligações levam a « {site} », não ao site de {marque}",
+    "rule.m_attach_danger": "anexo perigoso: « {nom} »",
+    "rule.m_attach_check": "anexo a não abrir sem verificar: « {nom} »",
+    "rule.m_link_fake": "uma ligação imita o site de {marque}: « {site} »"
   },
   "email_etapes": {
     "outlook_new": [

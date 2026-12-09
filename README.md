@@ -8,6 +8,7 @@ Langues : français, néerlandais (+ portugais, russe, arabe). Windows 10/11.
 
 ## Ce qu'il sait faire
 - 🎤 Répondre à « comment je fais pour… ? » et guider étape par étape avec une flèche à l'écran
+- 🛡️ « Ce mail est-il fiable ? » : vérifie l'expéditeur réel, la vraie destination des liens et les pièces jointes — dans Outlook, Thunderbird **et les webmails** (Gmail, Outlook.com…)
 - ❓ « C'est quoi ce message ? » : repère les arnaques (faux support, faux colis, etc.)
 - 📖 Expliquer ce qui est affiché à l'écran, mot par mot si besoin
 - 🔎 Chercher sur Internet (navigateur par défaut : Chrome, Edge ou Firefox)
