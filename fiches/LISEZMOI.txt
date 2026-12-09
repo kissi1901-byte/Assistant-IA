@@ -1,0 +1,37 @@
+Fiches de procédures de l'assistant
+===================================
+
+Chaque fichier .md est une procédure que l'assistant suit à la lettre quand la
+question de la personne y correspond. Une fiche par langue :
+
+    fiches\fr\   fiches en français
+    fiches\nl\   fiches en néerlandais
+
+Ajoutez vos propres fiches, adaptées au matériel de chaque client (imprimante du
+bureau, logiciel métier, scanner...).
+
+Modèle :
+
+    # Titre de la procédure
+    mots-clés: mot1, mot2, mot3
+
+    1. Première étape, avec le nom exact du bouton entre « guillemets ».
+    2. Deuxième étape.
+
+Fiche réservée à un logiciel (facultatif) : ajoutez sous le titre
+    logiciel: outlook_new
+Valeurs possibles : outlook_new (nouvel Outlook), outlook_classic (Outlook de la suite
+Office), thunderbird, courrier, chrome, edge, firefox. Plusieurs : séparez par des virgules.
+La fiche n'est proposée que si c'est le logiciel par défaut du PC.
+
+Conseils :
+- Une seule action par étape.
+- Écrivez le nom du bouton exactement comme il apparaît à l'écran, entre « » ou " ".
+  L'assistant le retrouve alors tout seul et pointe la flèche dessus, sans passer par l'IA.
+- Mettez beaucoup de mots-clés, avec les mots que vos clients utilisent vraiment.
+- La ligne « mots-clés: » garde ce nom même dans les fiches néerlandaises.
+
+Marqueurs facultatifs, au début d'une étape (ils ne sont pas affichés) :
+    ?   étape facultative : si le bouton n'est pas à l'écran, on passe à la suivante
+        ex. : 1. ? Si un bandeau sur les cookies apparaît, cliquez sur « Tout refuser ».
+    !   pas d'IA : la flèche n'apparaît que si le nom entre guillemets est trouvé

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon Assistant</title>
+<style>
+  :root {
+    --bg: #FFF9F0; --card: #FFFFFF; --ink: #1E1E1E; --soft: #5A5A5A;
+    --blue: #1F5FBF; --green: #1E8A3C; --orange: #C26A00; --red: #C62828; --line: #E6DCCB;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 18px/1.35 "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column; gap: 10px; padding: 10px 12px;
+    max-width: 560px; margin: 0 auto;
+    user-select: none;
+  }
+  header { display: flex; align-items: center; gap: 10px; }
+  #brain { width: 54px; height: 54px; flex: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
+  body.busy #brain { animation: think 1.4s ease-in-out infinite; }
+  @keyframes think { 50% { transform: scale(1.08); filter: drop-shadow(0 0 8px rgba(0,190,220,.8)); } }
+  .who { flex: 1; min-width: 0; }
+  h1 { font-size: 22px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #status { font-size: 14px; color: var(--soft); display: flex; align-items: center; gap: 6px; }
+  #status i { width: 12px; height: 12px; border-radius: 50%; background: var(--orange); display: inline-block; }
+  #status.ok i { background: var(--green); }
+
+  button {
+    font: inherit; font-weight: 600; border: none; border-radius: 16px; cursor: pointer;
+    padding: 10px 14px; min-height: 50px; color: #fff; background: var(--blue);
+    display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible { outline: 4px solid #FFB000; outline-offset: 2px; }
+  .big { min-height: 60px; font-size: 21px; }
+  .green { background: var(--green); }
+  .gray { background: #4A4A4A; }
+  .light { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+  .row { display: flex; gap: 10px; }
+
+  #mic.listening { background: var(--red); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(198,40,40,.25); } }
+
+  .ask { display: flex; gap: 10px; }
+  textarea {
+    flex: 1; font: inherit; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line);
+    resize: none; height: 52px; background: #fff; user-select: text; overflow: hidden;
+  }
+  textarea:focus { outline: none; border-color: var(--blue); }
+  .ask button { width: 110px; }
+
+  html, body { overflow: hidden; }
+  #zone { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+  .intro { font-size: 19px; }
+  .counter { font-size: 16px; color: var(--soft); font-weight: 600; }
+  .bar { height: 10px; background: #EEE5D6; border-radius: 6px; margin: 6px 0 12px; overflow: hidden; }
+  .bar div { height: 100%; background: var(--green); transition: width .3s; }
+  .step { font-size: 21px; font-weight: 600; margin: 0 0 8px; }
+  .hint { font-size: 16px; color: var(--soft); margin: 0 0 10px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .actions .green { grid-column: 1 / -1; }
+
+  .verdict { border-width: 4px; }
+  .verdict.ok { border-color: var(--green); }
+  .verdict.prudence { border-color: var(--orange); }
+  .verdict.danger { border-color: var(--red); background: #FFF1F1; }
+  .verdict h2 { margin: 0 0 8px; font-size: 21px; }
+  .verdict.ok h2 { color: var(--green); }
+  .verdict.prudence h2 { color: var(--orange); }
+  .verdict.danger h2 { color: var(--red); }
+  .verdict .advice { font-weight: 700; margin-top: 10px; }
+  .small { font-size: 15px; color: var(--soft); margin-top: 8px; }
+
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { width: auto; min-height: 0; padding: 7px 12px; font-size: 16px; border-radius: 30px;
+          background: #fff; color: var(--blue); border: 2px solid #C9D8F0; }
+  .welcome p { margin: 0 0 8px; }
+
+  #busy { display: none; align-items: center; gap: 12px; font-size: 18px; color: var(--soft); }
+  #busy.on { display: flex; }
+  .spin { width: 26px; height: 26px; border: 4px solid #DDD; border-top-color: var(--blue);
+          border-radius: 50%; animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  footer { display: flex; flex-direction: column; gap: 8px; }
+  #lang { font: inherit; font-size: 15px; padding: 4px 6px; flex: none; border: 2px solid var(--line);
+          border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; }
+  /* arabe : de droite à gauche */
+  .phone { background: #EAF2FF; border-color: #C9D8F0; padding: 8px 14px; }
+  .phone-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .phone-row.client { border-top: 1px solid #C9D8F0; margin-top: 4px; padding-top: 4px; }
+  #client { text-align: center; font-size: 15px; background: #fff; border: 2px solid var(--line);
+            border-radius: 12px; padding: 5px 10px; line-height: 1.25; }
+  #client b { font-size: 20px; color: var(--blue); letter-spacing: 1px; }
+  #client span { display: block; font-size: 13px; color: var(--soft); }
+  .phone .label { font-size: 15px; color: var(--soft); font-weight: 600; }
+  .phone .num { font-size: 25px; font-weight: 800; color: var(--blue); white-space: nowrap; }
+  #stop { min-height: 44px; font-size: 17px; padding: 6px; }
+  .lead { font-size: 15px; line-height: 1.3; color: var(--soft); margin: 0 0 8px; }
+  /* pendant un parcours : seulement l'étape, pour ne jamais devoir faire défiler */
+  body.guiding #mic, body.guiding .ask, body.guiding footer { display: none; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { min-height: 68px; font-size: 17px; line-height: 1.25; background: var(--green);
+          flex-direction: column; gap: 4px; }
+  .tile#t-mail { background: #6A3FB5; }
+  .tile#t-explain { background: #B4530F; }
+  .tile#t-files { background: #0F7C8C; }
+  /* retrouver un fichier */
+  .file { padding: 12px 14px; }
+  .file .fname { font-size: 19px; font-weight: 700; word-break: break-word; margin: 0 0 2px; }
+  .file .fmeta { font-size: 15px; color: var(--soft); margin: 0 0 10px; }
+  .file .frow { display: grid; grid-template-columns: 1fr 1fr 64px; gap: 8px; }
+  .file .frow button, .file .fmore button { min-height: 48px; font-size: 16px; padding: 6px; }
+  .file .fmore { display: none; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .file.open .fmore { display: grid; }
+  .red { background: var(--red); }
+  .toast { background: #EAF7EE; border: 2px solid #BFE3C9; border-radius: 14px; padding: 10px 12px; font-size: 17px; }
+  .actions3 { display: grid; grid-template-columns: 1fr 1fr 64px; gap: 8px; margin-top: 8px; }
+  .actions3 button { min-height: 50px; font-size: 16px; padding: 6px; }
+  .terms { background: #FFF6E5; border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+  .terms p { margin: 6px 0 0; font-size: 18px; }
+  .big-input { width: 100%; height: 80px; font-size: 20px; }
+  .listening { background: var(--red) !important; color: #fff !important; }
+  /* petits écrans (portable 15" en 1366×768, ou affichage agrandi) : encore plus compact */
+  @media (max-height: 680px) {
+    body { font-size: 17px; gap: 8px; padding: 8px 10px; }
+    #brain { width: 44px; height: 44px; }
+    h1 { font-size: 20px; }
+    button { min-height: 44px; padding: 8px 12px; }
+    .big { min-height: 50px; font-size: 19px; }
+    .tile { min-height: 56px; font-size: 16px; }
+    textarea { height: 46px; }
+    .step { font-size: 19px; }
+    #client span { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <img id="brain" src="cerveau.png" alt="">
+    <div class="who">
+      <h1 data-t="title">Mon Assistant</h1>
+      <div id="status"><i></i><span>…</span></div>
+    </div>
+    <select id="lang" title="Langue / Taal / Idioma / Язык / اللغة"></select>
+  </header>
+
+  <button id="mic" class="big" data-t="mic">🎤</button>
+  <div class="ask">
+    <textarea id="q"></textarea>
+    <button id="send" data-t="send"></button>
+  </div>
+
+  <div id="busy"><div class="spin"></div><span></span></div>
+
+  <main id="zone"></main>
+
+  <footer>
+    <button id="what" class="big" data-t="what"></button>
+    <button id="tech" class="gray" data-t="tech"></button>
+    <div id="client" style="display:none"></div>
+  </footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const zone = $("#zone");
+let busy = false, listening = false, lastSpoken = "", T = {}, state = {};
+
+function applyTexts(s) {
+  state = s;
+  // espace insécable avant « ? » et « : » : le signe ne part jamais seul à la ligne
+  T = Object.fromEntries(Object.entries(s.textes).map(([k, v]) => [k, v.replace(/ ([?:!])/g, " $1")]));
+  document.querySelectorAll("[data-t]").forEach(el => {
+    el.textContent = T[el.dataset.t];
+  });
+  $("#q").placeholder = T.placeholder;
+  document.documentElement.lang = s.langue;
+  document.documentElement.dir = s.sens || "ltr";
+  $("#lang").innerHTML = Object.entries(s.langues)
+    .map(([code, name]) => `<option value="${code}" ${code === s.langue ? "selected" : ""}>${esc(name)}</option>`).join("");
+  updateStatus(s);
+  updateClient();
+}
+
+function updateStatus(s) {
+  $("#status").classList.toggle("ok", s.ia);
+  $("#status span").textContent = !s.ia ? T.preparing
+    : (state.ia_active === false ? T.ready_simple : (s.voix ? T.ready : T.ready_novoice));
+}
+
+// typographie : « mot » et « ? » ne sont jamais coupés de leur mot en fin de ligne
+function nb(t) { return String(t ?? "").replace(/« /g, "« ").replace(/ (»|[?:!])/g, " $1"); }
+function esc(t) { const d = document.createElement("div"); d.textContent = nb(t); return d.innerHTML; }
+
+function setBusy(on, label) {
+  busy = on;
+  document.body.classList.toggle("busy", on || listening);
+  $("#busy").classList.toggle("on", on);
+  if (label) $("#busy span").textContent = label;
+  document.querySelectorAll("button").forEach(b => { if (b.id !== "mic") b.disabled = on; });
+  if (!listening) $("#mic").disabled = on;
+}
+
+async function call(name, label, ...args) {
+  setBusy(true, label || T.thinking);
+  try { return await pywebview.api[name](...args); }
+  catch (e) { return { erreur: T.oops }; }
+  finally { setBusy(false); }
+}
+
+function showError(msg) {
+  zone.innerHTML = `<div class="card verdict prudence"><h2>${esc(T.problem)}</h2><p>${esc(msg)}</p></div>`;
+}
+
+function welcome(examples) {
+  document.body.classList.remove("guiding");
+  zone.innerHTML = `<div class="tiles">
+      <button class="tile" id="t-search">${esc(T.search)}</button>
+      <button class="tile" id="t-mail">${esc(T.mail)}</button>
+      <button class="tile" id="t-files" ${state.ia_active ? "" : 'style="grid-column:1/-1"'}>${esc(T.files)}</button>
+      ${state.ia_active ? `<button class="tile" id="t-explain">${esc(T.explain)}</button>` : ""}
+    </div>
+    <div class="card welcome">
+      <p>${esc(T.welcome)}</p>
+      <p class="small">${esc(T.welcome_tip)}</p>
+      <div class="examples">${examples.map(e => `<button class="chip">${esc(e)}</button>`).join("")}</div>
+    </div>`;
+  zone.querySelectorAll(".chip").forEach(c => c.onclick = () => ask(c.textContent));
+  $("#t-search").onclick = searchPanel;
+  if ($("#t-explain")) $("#t-explain").onclick = () => explainPanel(false);
+  $("#t-files").onclick = filesPanel;
+  $("#t-mail").onclick = async () => render(await call("ecrire_email", T.opening_mail));
+}
+
+// dictée dans une case de texte ; puis lance onDone()
+async function dictateInto(btn, input, onDone) {
+  if (listening) { pywebview.api.arreter_ecoute(); return; }
+  const label = btn.textContent;
+  listening = true; document.body.classList.add("busy"); btn.textContent = T.mic_on; btn.classList.add("listening");
+  let res;
+  try { res = await pywebview.api.ecouter(); } catch (e) { res = {}; }
+  listening = false; document.body.classList.toggle("busy", busy); btn.textContent = label; btn.classList.remove("listening");
+  if (res.texte) { input.value = res.texte; onDone(); }
+  else showError(res.erreur || T.nothing_heard);
+}
+
+// ----------------------------------------------- retrouver un fichier ---
+let lastFiles = [], lastFilesQuery = "";
+
+function filesPanel() {
+  document.body.classList.add("guiding");
+  zone.innerHTML = `<div class="card">
+      <h2 style="margin:0 0 10px">${esc(T.files_q)}</h2>
+      <textarea id="fq" class="big-input" placeholder="${esc(T.files_ph)}"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="light" id="fdict">${esc(T.dictate)}</button>
+        <button class="light" id="fcancel">${esc(T.cancel)}</button>
+      </div>
+      <button class="green big" id="fgo" style="margin-top:10px">${esc(T.files_go)}</button>
+    </div>`;
+  const fq = $("#fq");
+  fq.focus();
+  const go = () => { if (fq.value.trim()) findFiles(fq.value); else fq.focus(); };
+  fq.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+  $("#fdict").onclick = () => dictateInto($("#fdict"), fq, go);
+  $("#fcancel").onclick = () => welcome(state.exemples);
+  $("#fgo").onclick = go;
+}
+
+async function findFiles(q) {
+  const res = await call("chercher_fichier", T.files_searching, q);
+  if (res.erreur) return showError(res.erreur);
+  lastFiles = res.resultats; lastFilesQuery = q;
+  renderFiles(res.analyse_en_cours ? "⏳ " + T.files_indexing : "");
+}
+
+function fileDate(r) {
+  try { return new Date(r.date).toLocaleDateString(state.langue, { day: "numeric", month: "long", year: "numeric" }); }
+  catch (e) { return r.date; }
+}
+
+function renderFiles(toast) {
+  document.body.classList.add("guiding");
+  const head = lastFiles.length ? T.files_found.replace("{n}", lastFiles.length) : T.files_none;
+  zone.innerHTML = `
+    ${toast ? `<div class="toast">${esc(toast)}</div>` : ""}
+    <div class="card" style="padding:10px 14px"><p class="lead" style="margin:0">🔎 « ${esc(lastFilesQuery)} » — ${esc(head)}</p></div>
+    ${lastFiles.map((r, i) => `
+      <div class="card file" data-i="${i}">
+        <p class="fname">${r.icone} ${esc(r.nom)}</p>
+        <p class="fmeta">📁 ${esc(r.dossier)} · ${esc(T.f_modified)} ${esc(fileDate(r))}${r.taille ? " · " + esc(r.taille) : ""}</p>
+        <div class="frow">
+          <button class="green" data-a="ouvrir">${esc(T.f_open)}</button>
+          <button class="light" data-a="montrer">${esc(T.f_reveal)}</button>
+          <button class="light" data-a="plus" title="${esc(T.f_more)}">⋯</button>
+        </div>
+        <div class="fmore">
+          ${r.kind !== "dossier" ? `<button class="light" data-a="envoyer">${esc(T.f_email)}</button>
+          <button class="light" data-a="imprimer">${esc(T.f_print)}</button>` : ""}
+          ${r.protege ? "" : `<button class="light" data-a="renommer">${esc(T.f_rename)}</button>`}
+          ${r.protege || r.usb ? "" : `<button class="light" data-a="supprimer" style="color:var(--red)">${esc(T.f_delete)}</button>`}
+        </div>
+      </div>`).join("")}
+    <div class="actions3" style="grid-template-columns:1fr 64px">
+      <button class="light" id="fnew">${esc(T.f_new_search)}</button>
+      <button class="light" id="fhome">🏠</button>
+    </div>`;
+  zone.scrollTop = 0;
+  $("#fnew").onclick = filesPanel;
+  $("#fhome").onclick = () => { pywebview.api.se_taire(); welcome(state.exemples); };
+  zone.querySelectorAll(".file button").forEach(b => b.onclick = () => {
+    const card = b.closest(".file"), r = lastFiles[+card.dataset.i];
+    fileAction(r, b.dataset.a, card);
+  });
+}
+
+async function fileAction(r, action, card) {
+  if (action === "plus") { card.classList.toggle("open"); return; }
+  if (action === "renommer") return renamePanel(r);
+  if (action === "supprimer") return deletePanel(r);
+  if (action === "envoyer") {  // ouvre la messagerie, puis guidage pas à pas
+    const res = await call("fichier_action", T.opening_mail, r.chemin, "envoyer");
+    return res.erreur ? renderFiles(res.erreur) : render(res);
+  }
+  const res = await call("fichier_action", T.thinking, r.chemin, action);
+  renderFiles(res.erreur || res.message);
+}
+
+function renamePanel(r) {
+  const dot = r.kind === "dossier" ? -1 : r.nom.lastIndexOf(".");
+  const base = dot > 0 ? r.nom.slice(0, dot) : r.nom;
+  zone.innerHTML = `<div class="card">
+      <p class="fname" style="font-size:19px;font-weight:700">${r.icone} ${esc(r.nom)}</p>
+      <h2 style="margin:10px 0">${esc(T.f_new_name)}</h2>
+      <textarea id="rn" class="big-input" style="height:70px">${esc(base)}</textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="green" id="rgo">${esc(T.f_rename)}</button>
+        <button class="light" id="rno">${esc(T.cancel)}</button>
+      </div></div>`;
+  const rn = $("#rn");
+  rn.focus(); rn.select();
+  const go = async () => {
+    const res = await call("fichier_action", T.thinking, r.chemin, "renommer", rn.value.trim());
+    if (res.erreur) return renderFiles(res.erreur);
+    lastFiles[lastFiles.indexOf(r)] = Object.assign({}, r, res.fichier, { dossier: r.dossier });
+    renderFiles(res.message);
+  };
+  rn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+  $("#rgo").onclick = go;
+  $("#rno").onclick = () => renderFiles();
+}
+
+// suppression : toujours une confirmation claire, puis corbeille + « Annuler »
+function deletePanel(r) {
+  zone.innerHTML = `<div class="card verdict danger">
+      <h2>🗑️ ${esc(T.f_confirm_delete.replace("{nom}", r.nom))}</h2>
+      <p class="fmeta">📁 ${esc(r.dossier)} · ${esc(T.f_modified)} ${esc(fileDate(r))}</p>
+      ${r.kind === "dossier" ? `<p class="advice">${esc(T.f_folder_items.replace("{n}", r.contenu ?? "?"))}</p>` : ""}
+      <p>${esc(T.f_confirm_tip)}</p>
+      <button class="red big" id="dyes">${esc(T.f_yes_delete)}</button>
+      <button class="light" id="dno" style="margin-top:10px">${esc(T.f_no)}</button>
+    </div>`;
+  $("#dno").onclick = () => renderFiles();
+  $("#dyes").onclick = async () => {
+    const res = await call("fichier_action", T.thinking, r.chemin, "supprimer");
+    if (res.erreur) return renderFiles(res.erreur);
+    lastFiles = lastFiles.filter(x => x !== r);
+    zone.innerHTML = `<div class="card"><p class="intro" style="margin-top:0">🗑️ ${esc(res.message)}</p>
+        <button class="light" id="dundo">${esc(T.f_undo)}</button>
+        <button class="light" id="dback" style="margin-top:10px">${esc(T.f_back)}</button></div>`;
+    $("#dback").onclick = () => renderFiles();
+    $("#dundo").onclick = async () => {
+      const u = await call("fichier_action", T.thinking, r.chemin, "annuler");
+      if (!u.erreur) lastFiles.push(r);
+      renderFiles(u.erreur || u.message);
+    };
+  };
+}
+
+// ----------------------------------------------- expliquer l'écran ---
+// follow = true : nouvelle question sur la même fenêtre (déjà lue)
+function explainPanel(follow) {
+  document.body.classList.add("guiding");
+  zone.innerHTML = `<div class="card">
+      <h2 style="margin:0 0 6px">${esc(T.explain_q)}</h2>
+      <p class="small" style="margin:0 0 10px">${esc(T.explain_tip)}</p>
+      <textarea id="eq" class="big-input" placeholder="${esc(T.explain_ph)}"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="light" id="edict">${esc(T.dictate)}</button>
+        <button class="light" id="ecancel">${esc(T.cancel)}</button>
+      </div>
+      <button class="green big" id="ego" style="margin-top:10px">${esc(T.explain_go)}</button>
+    </div>`;
+  const eq = $("#eq");
+  eq.focus();
+  const go = () => explain(eq.value, !follow);
+  eq.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+  $("#edict").onclick = () => dictateInto($("#edict"), eq, go);
+  $("#ecancel").onclick = () => welcome(state.exemples);
+  $("#ego").onclick = go;
+}
+
+async function explain(question, reread) {
+  const res = await call("expliquer", T.reading_screen, question, reread);
+  if (res.erreur) return showError(res.erreur);
+  document.body.classList.add("guiding");
+  lastSpoken = res.reponse;
+  const terms = res.termes.length ? `<div class="terms"><div class="counter">📚 ${esc(T.words)}</div>
+      ${res.termes.map(x => `<p><b>${esc(x.terme)}</b> : ${esc(x.definition)}</p>`).join("")}</div>` : "";
+  zone.innerHTML = `
+    ${res.danger ? `<div class="card verdict danger"><p class="advice" style="margin:0">⛔ ${esc(T.explain_warn)}</p></div>` : ""}
+    <div class="card">
+      ${question ? `<p class="lead">❓ ${esc(question)}</p>` : ""}
+      ${res.vide ? `<p class="lead">${esc(T.explain_empty)}</p>` : ""}
+      <p class="intro" style="margin-top:0">${esc(res.reponse)}</p>
+      ${terms}
+      <p class="small">${esc(T.window_seen)} : « ${esc(res.fenetre)} »</p>
+      <button class="green" id="emore">${esc(T.explain_more)}</button>
+      <div class="actions3">
+        <button class="light" id="erepeat">${esc(T.repeat)}</button>
+        <button class="light" id="ereread">${esc(T.explain_reread)}</button>
+        <button class="light" id="ehome">🏠</button>
+      </div>
+    </div>`;
+  zone.scrollTop = 0;
+  $("#emore").onclick = () => explainPanel(true);
+  $("#erepeat").onclick = () => pywebview.api.repeter(res.reponse);
+  $("#ereread").onclick = () => explain("", true);
+  $("#ehome").onclick = () => { pywebview.api.se_taire(); welcome(state.exemples); };
+}
+
+// ------------------------------------------------------- recherche ---
+function searchPanel() {
+  document.body.classList.add("guiding");  // on cache le reste : une seule chose à faire
+  zone.innerHTML = `<div class="card">
+      <h2 style="margin:0 0 10px">${esc(T.search_q)}</h2>
+      <textarea id="sq" class="big-input" placeholder="${esc(T.search_ph)}"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="light" id="sdict">${esc(T.dictate)}</button>
+        <button class="light" id="scancel">${esc(T.cancel)}</button>
+      </div>
+      <button class="green big" id="sgo" style="margin-top:10px">${esc(T.search_go)}</button>
+    </div>`;
+  const sq = $("#sq");
+  sq.focus();
+  sq.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+  $("#scancel").onclick = () => welcome(state.exemples);
+  $("#sdict").onclick = async () => {
+    const b = $("#sdict");
+    if (listening) { pywebview.api.arreter_ecoute(); return; }
+    listening = true; document.body.classList.add("busy"); b.textContent = T.mic_on; b.classList.add("listening");
+    let res;
+    try { res = await pywebview.api.ecouter(); } catch (e) { res = {}; }
+    listening = false; document.body.classList.toggle("busy", busy); b.textContent = T.dictate; b.classList.remove("listening");
+    if (res.texte) { sq.value = res.texte; go(); }
+    else showError(res.erreur || T.nothing_heard);
+  };
+  async function go() {
+    if (!sq.value.trim()) { sq.focus(); return; }
+    const res = await call("chercher", T.opening_search, sq.value);
+    if (res.erreur) return showError(res.erreur);
+    document.body.classList.remove("guiding");
+    zone.innerHTML = `<div class="card"><p class="intro">🔎 ${esc(res.intro)}</p>
+      <p class="hint">⚠️ ${esc(res.astuce)}</p>
+      <div class="row"><button class="light" id="again">${esc(T.search)}</button>
+      <button class="light" id="home">${esc(T.home)}</button></div></div>`;
+    $("#again").onclick = searchPanel;
+    $("#home").onclick = () => welcome(state.exemples);
+  }
+  $("#sgo").onclick = go;
+}
+
+// numéro du helpdesk, bien visible pendant tout le parcours « Appeler mon informaticien »
+function phoneCard(res) {
+  if (!res.telephone) return "";
+  const client = res.client ? `<div class="phone-row client"><span class="label">🪪 ${esc(res.label_client)}</span>
+      <span class="num">${esc(res.client)}</span></div>` : "";
+  return `<div class="card phone"><div class="phone-row"><span class="label">📞 ${esc(res.label_tel)}</span>
+      <span class="num">${esc(res.telephone)}</span></div>${client}</div>`;
+}
+
+// numéro de client toujours visible en bas de l'assistant
+function updateClient() {
+  const el = $("#client");
+  el.style.display = state.client ? "" : "none";
+  el.innerHTML = state.client ? `🪪 ${esc(T.client_number)} : <b>${esc(state.client)}</b>
+    <span>${esc(T.client_tip)}</span>` : "";
+}
+
+function render(res, keepPhone) {
+  if (!res) return;
+  document.body.classList.remove("guiding");
+  if (res.erreur) return showError(res.erreur);
+  const phone = phoneCard(res.telephone ? res : (keepPhone || {}));
+  if (res.fini) {
+    lastSpoken = res.intro || "";
+    // mode sans IA : pas de fiche pour cette question -> on propose les fiches disponibles
+    const chips = (res.exemples || []).length ? `<div class="examples" style="margin:10px 0">${
+      res.exemples.map(e => `<button class="chip">${esc(e)}</button>`).join("")}</div>` : "";
+    zone.innerHTML = `${phone}<div class="card"><p class="intro">${esc(res.intro)}</p>${chips}
+      <button class="light" id="again">${esc(T.another)}</button></div>`;
+    zone.querySelectorAll(".chip").forEach(c => c.onclick = () => ask(c.textContent));
+    $("#again").textContent = T.home;
+    $("#again").onclick = () => { welcome(state.exemples); $("#q").value = ""; };
+    return;
+  }
+  const carry = res.telephone ? res : keepPhone;
+  lastSpoken = [res.intro, res.texte].filter(Boolean).join(" ");
+  const pct = Math.round(100 * res.etape / res.total);
+  // l'étape et ses boutons d'abord : la personne ne doit jamais avoir à faire défiler
+  document.body.classList.add("guiding");
+  zone.innerHTML = `${phone}
+    <div class="card">
+      ${res.intro ? `<p class="lead">${esc(res.intro)}</p>` : ""}
+      <div class="counter">${esc(T.step_of.replace("{n}", res.etape).replace("{total}", res.total))}</div>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+      <p class="step">${esc(res.texte)}</p>
+      <p class="hint">${res.fleche ? esc(T.arrow_tip) : ""}${esc(res.indice || "")}</p>
+      <div class="actions">
+        <button class="green big" id="done">${esc(T.done)}</button>
+        <button class="light" id="lost">${esc(T.lost)}</button>
+        <button class="light" id="repeat">${esc(T.repeat)}</button>
+        <button class="light" id="stop" style="grid-column:1/-1">${esc(T.stop)}</button>
+      </div>
+    </div>`;
+  zone.scrollTop = 0;
+  $("#done").onclick = async () => render(await call("suivant", T.looking), carry);
+  $("#lost").onclick = async () => render(await call("pas_trouve", T.searching), carry);
+  $("#repeat").onclick = () => pywebview.api.repeter(res.texte);
+  $("#stop").onclick = async () => { render(await pywebview.api.arreter(), carry); };
+}
+
+function renderVerdict(res) {
+  if (res.erreur) return showError(res.erreur);
+  const icon = { ok: "✅", prudence: "⚠️", danger: "⛔" }[res.niveau];
+  zone.innerHTML = `<div class="card verdict ${res.niveau}">
+      <h2>${icon} ${esc(res.titre)}</h2>
+      <p>${esc(res.explication)}</p>
+      <p class="advice">${esc(res.conseil)}</p>
+      ${res.raisons.length ? `<p class="small">${esc(T.signs)} : ${esc(res.raisons.join(" ; "))}.</p>` : ""}
+      <p class="small">${esc(T.window_seen)} : « ${esc(res.fenetre)} »</p>
+      ${res.niveau === "danger" ? `<button class="gray" id="tech2">${esc(T.tech)}</button>` : ""}
+    </div>`;
+  const t2 = $("#tech2"); if (t2) t2.onclick = callTech;
+}
+
+async function ask(text) {
+  text = (text ?? $("#q").value).trim();
+  if (!text) { $("#q").focus(); return; }
+  $("#q").value = text;
+  render(await call("demander", T.thinking, text));
+}
+
+async function mic() {
+  if (listening) { pywebview.api.arreter_ecoute(); return; }
+  listening = true; document.body.classList.add("busy");
+  $("#mic").classList.add("listening");
+  $("#mic").textContent = T.mic_on;
+  setBusy(true, T.listening);
+  let res;
+  try { res = await pywebview.api.ecouter(); } catch (e) { res = { erreur: T.oops }; }
+  listening = false; document.body.classList.toggle("busy", busy);
+  $("#mic").classList.remove("listening");
+  $("#mic").textContent = T.mic;
+  setBusy(false);
+  if (res.erreur) return showError(res.erreur);
+  if (!res.texte) return showError(T.nothing_heard);
+  ask(res.texte);
+}
+
+async function callTech() {
+  render(await call("appeler_technicien", T.opening));
+}
+
+$("#mic").onclick = mic;
+$("#send").onclick = () => ask();
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } });
+$("#what").onclick = async () => renderVerdict(await call("quest_ce_message", T.reading));
+$("#tech").onclick = callTech;
+$("#lang").onchange = async (e) => {
+  if (busy) { e.target.value = state.langue; return; }
+  applyTexts(await pywebview.api.changer_langue(e.target.value));
+  welcome(state.exemples);
+};
+
+async function poll() {
+  const s = await pywebview.api.etat();
+  state.ia = s.ia; state.voix = s.voix;
+  if (s.ia_active !== state.ia_active) {  // passé en mode simple au démarrage (IA absente)
+    applyTexts(s);
+    if (!document.body.classList.contains("guiding")) welcome(s.exemples);
+  }
+  updateStatus(s);
+  if (!s.ia || !s.voix) setTimeout(poll, 2000);
+}
+
+window.addEventListener("pywebviewready", async () => {
+  applyTexts(await pywebview.api.etat());
+  welcome(state.exemples);
+  poll();
+});
+</script>
+</body>
+</html>

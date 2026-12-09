@@ -1,0 +1,40 @@
+{
+  "langue": "auto",
+  "niveau": "auto",
+  "client": {
+    "numero": "",
+    "nom": ""
+  },
+  "recherche": "https://www.google.com/search?q={q}&hl={langue}",
+  "ia": {
+    "url": "http://localhost:11434",
+    "modeles": {
+      "complet": "qwen3.5:4b",
+      "leger": "qwen3.5:2b"
+    },
+    "garder_en_memoire": "15m",
+    "contexte": 6144
+  },
+  "voix": {
+    "lecture_automatique": true,
+    "vitesse_lecture": -1,
+    "voix_fr": ""
+  },
+  "technicien": {
+    "nom": "le Helpdesk",
+    "telephone": "02.349.23.49",
+    "site": {
+      "fr": "https://www.help007.be/fr/teamviewer",
+      "nl": "https://www.help007.be/nl/teamviewer-ondersteuning"
+    },
+    "lien_windows": {
+      "fr": "TeamViewer QuickSupport",
+      "nl": "TeamViewer voor Windows"
+    },
+    "titre_page": "TeamViewer",
+    "fichier_telecharge": "TeamViewerQS",
+    "sites_de_confiance": [
+      "help007.be"
+    ]
+  }
+}

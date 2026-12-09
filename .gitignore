@@ -1,0 +1,8 @@
+.venv/
+build/
+dist/
+logs/
+__pycache__/
+*.pyc
+@AutomationLog.txt
+installateur/hors-ligne/
